@@ -2,6 +2,9 @@ class Apollon:
     def __init__(self):
         self.model_list = ["ELASTICNET", "LGBM"]
 
+    def optimize(self):
+
+
 
 class LGBM_model(Apollon):
     HP = {

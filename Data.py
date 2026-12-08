@@ -1,3 +1,9 @@
+"""
+L'objectif de ce fichier est de rendre compte de l'état des données :
+- nettoyage des données pour les rendre exploitables
+- export d'une analyse complète du dataset
+"""
+
 import os
 
 import kagglehub
