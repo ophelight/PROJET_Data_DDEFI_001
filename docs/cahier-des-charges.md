@@ -1,46 +1,31 @@
 # Cahier des charges
 ## La question
-Comment prédire, connaissant la situation antérieure, le comportement météorologique de précipitation dans une ville en Inde pour determiner les réclamations d'assurance à être payés.
- 
-
-#Quelles demandes de crédit du mois le chargé d'octroi doit-il
-envoyer en revue manuelle pour réduire les impayés sans refuser
-davantage de clients solvables ?
+Comment prédire, connaissant la situation antérieure, le comportement météorologique de précipitation dans une ville en Inde pour determiner les réclamations d'assurance à être payées.
 ## 1. La décision
-Gérer la liquidité   
-
-Le chargé d'octroi, à chaque demande : accorder, refuser ou
-revue manuelle. Un impayé coûte bien plus qu'un client solvable
-refusé ; le ratio se fixe avec le directeur des risques.
+Gérer le flux de trésorerie et la liquidité de l'entreprise pour pouvoir répondre aux réclamations arrivées. 
 ## 2. La cible
-TARGET = 1 si difficultés de paiement sur les premières
-échéances (définition de Home Credit) ; prédite à la demande,
-connue après plusieurs échéances. Ne capture ni la perte
-en euros, ni les défauts tardifs.
+Target = milimètres de pluie de prévu ; prédite à la demande. Demande d'autres données pour calculer le coût financier qui sera y associé.
 ## 3. La métrique
-AUC ROC (métrique du concours) et PR-AUC ; métier : coût
-attendu par dossier au seuil. Utile s'il bat la règle actuelle
+Précision des prévisions, surtout pour les évenements extrêmes qui engendrent une dépense plus importante pour les assureurs.
 ## 4. Les garde-fous
-Genre (CODE_GENDER) exclu ; âge audité (non-discrimination) ;
-aucune variable postérieure à la demande ; pas de données
-nominatives ; décision finale humaine (scoring de crédit des
-particuliers : haut risque, AI Act, annexe III).
+Dans notre cas, les garde-fous ne sont pas nécessaires. Nous n'avons pas de donnée sensible, sigileuse ou associable à des individus.
 ## 5. Les données
-Home Credit Default Risk (Kaggle, 2018) : ~307 000 demandes,
-bureau, demandes précédentes. Licence : règles du concours.
-Manque : montants récupérés, contexte économique.
+India Weather Dataset 2020-2025 (Kaggle, 2026) : 98 villes,
+observations mensuelles. Licence : Database Contents License (DbCL).
+Manque : vitesse du vent, contexte de phenomenes météreologiques en échelle macro.
 ## 6. Le plan
-Naïf : seuil sur un score externe (EXT_SOURCE).
+Naïf : régressions basées avec des méthodes d'arbres de décision, elasticnet et random forest.
 Meilleur : régression logistique (jalon 2).
 Lourd : LightGBM (présentation finale).
 Rôles : Données, Modèle, Revue, en rotation.
 ## Qui nous sommes
 ### La persona
-Aurore Data Conseil, cabinet de conseil en données (fictif),
-mandaté par la direction des risques d'un prêteur de crédit à
-la consommation (clients peu ou pas bancarisés). Interlocuteur
-et signataire : le directeur des risques.
+Indiassure, assureur dans le domaine domestique (assurance de vie, de voiture, de domicile). Interlocuteur
+et signataire : bureau de gestion de risques.
 ### Les vraies personnes
-A. : master de finance, stage en banque ; analyste risque ;
+Laura Carmieletto Saran. : Élève-ingénieure en double diplôme avec l'Université de São Paulo, stage en gestion de projets ; analyste risque ;
   ce track pour le crédit ; les échecs.
-B. : …   C. : …
+Ophélie Samou. : Élève ingénieur en 3A — spécialisation actuariat, vise un métier de stratégie en risque ou actuariat ; ce pour améliorer mon traitement de données ;Centre d’intérêt : photographie
+  
+
+Victorien Bigarré. : Data-Scientist spécialisé en optimisatio , stage en Optimisation & Data Science dans l'électricité ; R&D en IA pour l'énergie ou biotechnologie ; Le projet m'intéresse car les times series sont un enjeux important de l'IA, et celles utilisées par le climat particulièrement ; ce track pour emagasiner de l'expérience en datascience ; Centre d'intérêt : Salsa, Escalade, Ethique
