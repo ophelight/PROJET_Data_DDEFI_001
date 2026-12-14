@@ -1,9 +1,14 @@
-# Cahier des charges · Aurore Data Conseil
+# Cahier des charges
 ## La question
-Quelles demandes de crédit du mois le chargé d'octroi doit-il
+Comment prédire, connaissant la situation antérieure, le comportement météorologique de précipitation dans une ville en Inde pour determiner les réclamations d'assurance à être payés.
+ 
+
+#Quelles demandes de crédit du mois le chargé d'octroi doit-il
 envoyer en revue manuelle pour réduire les impayés sans refuser
 davantage de clients solvables ?
 ## 1. La décision
+Gérer la liquidité   
+
 Le chargé d'octroi, à chaque demande : accorder, refuser ou
 revue manuelle. Un impayé coûte bien plus qu'un client solvable
 refusé ; le ratio se fixe avec le directeur des risques.
