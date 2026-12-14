@@ -23,9 +23,9 @@ Rôles : Données, Modèle, Revue, en rotation.
 Indiassure, assureur dans le domaine domestique (assurance de vie, de voiture, de domicile). Interlocuteur
 et signataire : bureau de gestion de risques.
 ### Les vraies personnes
-Laura Carmieletto Saran. : Élève-ingénieure en double diplôme avec l'Université de São Paulo, stage en gestion de projets ; analyste risque ;
-  ce track pour le crédit ; les échecs.
-Ophélie Samou. : Élève ingénieur en 3A — spécialisation actuariat, vise un métier de stratégie en risque ou actuariat ; ce pour améliorer mon traitement de données ;Centre d’intérêt : photographie
+Laura Carmieletto Saran. : Élève en double diplôme avec l'Université de São Paulo ; gestion de projets ; ce track pour l'analyse de situations complexes ; Rugby, Débats.
+
+Ophélie Samou. : Élève ingénieur en 3A — spécialisation actuariat, vise un métier de stratégie en risque ou actuariat ; ce pour améliorer mon traitement de données ; Photographie
   
 
-Victorien Bigarré. : Data-Scientist spécialisé en optimisatio , stage en Optimisation & Data Science dans l'électricité ; R&D en IA pour l'énergie ou biotechnologie ; Le projet m'intéresse car les times series sont un enjeux important de l'IA, et celles utilisées par le climat particulièrement ; ce track pour emagasiner de l'expérience en datascience ; Centre d'intérêt : Salsa, Escalade, Ethique
+Victorien Bigarré. : Data-Scientist spécialisé en optimisation ; R&D en IA pour l'énergie ou biotechnologie ; ce track pour emagasiner de l'expérience en datascience ; Salsa, Escalade, Ethique
