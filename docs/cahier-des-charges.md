@@ -1,17 +1,17 @@
 # Cahier des charges
 ## La question
-Comment prédire, connaissant la situation antérieure, le comportement météorologique de précipitation dans une ville en Inde pour determiner les réclamations d'assurance à être payées.
+Comment fournir au bureau de risques une prédiction — connaissant la situation antérieure — du comportement météorologique de précipitation dans une ville en Inde pour determiner les réclamations d'assurance à être payées, permettant un flux de trésorerie aussi souple que nécessaire.
 ## 1. La décision
-Gérer le flux de trésorerie et la liquidité de l'entreprise pour pouvoir répondre aux réclamations arrivées. 
+Informer la gestion du flux de trésorerie de l'entreprise pour pouvoir répondre aux réclamations arrivées. Une erreur compromet l'habilité des gestionnaires de la trésorerie, qui dépendent des informations relayées par le bureau de risques sous qui nous travaillons, de garder des niveaux sains de liquidité.
 ## 2. La cible
 Target = quantité de pluie de prévu ; prédite à la demande. Demande d'autres données pour calculer le coût financier qui sera y associé.
 ## 3. La métrique
 Précision des prévisions, surtout pour les évenements extrêmes qui engendrent une dépense plus importante pour les assureurs.
 ## 4. Les garde-fous
-Dans notre cas, les garde-fous ne sont pas nécessaires. Nous n'avons pas de donnée sensible, sigileuse ou associable à des individus.
+Dans notre cas, les garde-fous ne sont pas nécessaires. Nous n'avons pas de variable interdite, de personne à protéger ou de fuite.
 ## 5. Les données
 India Weather Dataset 2020-2025 (Kaggle, 2026) : 98 villes,
-observations mensuelles. Licence : Database Contents License (DbCL). https://www.kaggle.com/datasets/rosemeenshaikh/india-weather-dataset-2020-2025/data
+observations mensuelles de 2020 à 2025, 7057 lignes. Licence : Database Contents License (DbCL). https://www.kaggle.com/datasets/rosemeenshaikh/india-weather-dataset-2020-2025/data
 Manque : vitesse du vent, contexte de phenomenes météreologiques en échelle macro.
 ## 6. Le plan
 Naïf : régressions basées avec des méthodes d'arbres de décision, elasticnet et random forest.
