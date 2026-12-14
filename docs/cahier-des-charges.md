@@ -4,19 +4,19 @@ Comment prédire, connaissant la situation antérieure, le comportement météor
 ## 1. La décision
 Gérer le flux de trésorerie et la liquidité de l'entreprise pour pouvoir répondre aux réclamations arrivées. 
 ## 2. La cible
-Target = milimètres de pluie de prévu ; prédite à la demande. Demande d'autres données pour calculer le coût financier qui sera y associé.
+Target = quantité de pluie de prévu ; prédite à la demande. Demande d'autres données pour calculer le coût financier qui sera y associé.
 ## 3. La métrique
 Précision des prévisions, surtout pour les évenements extrêmes qui engendrent une dépense plus importante pour les assureurs.
 ## 4. Les garde-fous
 Dans notre cas, les garde-fous ne sont pas nécessaires. Nous n'avons pas de donnée sensible, sigileuse ou associable à des individus.
 ## 5. Les données
 India Weather Dataset 2020-2025 (Kaggle, 2026) : 98 villes,
-observations mensuelles. Licence : Database Contents License (DbCL).
+observations mensuelles. Licence : Database Contents License (DbCL). https://www.kaggle.com/datasets/rosemeenshaikh/india-weather-dataset-2020-2025/data
 Manque : vitesse du vent, contexte de phenomenes météreologiques en échelle macro.
 ## 6. Le plan
 Naïf : régressions basées avec des méthodes d'arbres de décision, elasticnet et random forest.
-Meilleur : régression logistique (jalon 2).
-Lourd : LightGBM (présentation finale).
+Meilleur : LightGBM.
+Lourd :TSFM.
 Rôles : Données, Modèle, Revue, en rotation.
 ## Qui nous sommes
 ### La persona
