@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import optuna
 import pandas as pd
-
+from tqdm import tqdm
 from . import elasticnet_model, lgbm_model, naive_model
 
 optuna.logging.set_verbosity(optuna.logging.WARNING)
@@ -133,7 +133,7 @@ class Model:
         preds = np.full(len(y_new_np), np.nan, dtype=np.float32)
         sse, n = 0.0, 0
 
-        for i, (tr_sl, te_sl) in enumerate(splits):
+        for i, (tr_sl, te_sl) in tqdm(enumerate(splits)):
             m = self.module.build(hp)
             m.fit(X_pool_np[tr_sl], y_pool_np[tr_sl])
 

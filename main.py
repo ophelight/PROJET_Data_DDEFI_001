@@ -4,7 +4,7 @@ from Data.Process import Vulcain_Process
 from Models.base import Model
 from Results import Athena
 
-MODEL_NAME = "elasticnet"
+MODEL_NAME = "lgbm"
 TARGET = "Consommation brute totale (MW)"
 N_TRIALS = 10
 NAME_RESULTS = f"{MODEL_NAME}-{TARGET}"
@@ -25,22 +25,23 @@ X_train, y_train = df_train[feature_cols].copy(), df_train[TARGET].copy() / 1000
 X_val, y_val = df_val[feature_cols].copy(), df_val[TARGET].copy() / 1000
 X_test, y_test = df_test[feature_cols].copy(), df_test[TARGET].copy() / 1000
 
-
+print(f"Situation : Création du modèle")
 m = Model(
     MODEL_NAME, dates=v.df["Date - Heure"], step_days=7, gap_days=1
 )  # dates en plus
+print(f"Situation : Entrainement du modèle")
 m.fit(
     X_train, y_train, X_val, y_val, n_trials=N_TRIALS
 )  # inchangé : le tuning est maintenant en walk-forward
 print(f"Situation : Opti terminée")
+print(f"Situation : Extraction des poids")
 w = m.weights(
     df_test[feature_cols], path=f"results/analysis/{NAME_RESULTS}", plot=True
-)  # inchangé
-print(f"Situation : Extraction des poids")
-m.optuna_hist(path=f"results/meta_analysis/{NAME_RESULTS}")
+)
+
 print(f"Situation : prédiction des données")
 y_hat = m.predict_walk_forward(X_test, y_test)  # remplace m.predict(X_test)
-
+print(f"Situation : données prédites")
 
 a = Athena(
     y_true=y_test,
