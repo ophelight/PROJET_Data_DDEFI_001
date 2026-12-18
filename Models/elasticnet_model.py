@@ -5,7 +5,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 # Hyperparamètres par défaut
-DEFAULT_HPARAMS = dict(alpha=0.01, l1_ratio=1, max_iter=10_000)
+DEFAULT_HPARAMS = dict(alpha=0.013130280280658591, l1_ratio=1, max_iter=10_000)
 
 # Espace de recherche Optuna : nom -> (min, max, échelle_log)
 SEARCH_SPACE = dict(

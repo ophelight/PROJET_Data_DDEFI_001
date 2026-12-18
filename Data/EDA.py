@@ -14,8 +14,6 @@ import seaborn as sns
 from Data.Process import Vulcain_Process
 from PROJET_Data_DDEFI_001.config import PATH
 
-# TEST
-
 
 class Vulcain_EDA:
     def __init__(self):

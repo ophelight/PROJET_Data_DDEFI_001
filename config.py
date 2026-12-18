@@ -24,6 +24,8 @@ RESULTS_DIR = Path(os.environ.get("RESULTS", ROOT / "results"))
 SEED = 42
 
 # Protocole commun (voir docs/protocole.md)
-TEST_DATE = pd.to_datetime("2025-01-01")
+TRAIN_DATE = pd.to_datetime("2020-01-01")
 VAL_DATE = pd.to_datetime("2024-01-01")
+TEST_DATE = pd.to_datetime("2025-01-01")
+END_DATE=pd.to_datetime("2026-12-01")
 MAX_MISSING = 0.5  # colonnes avec plus de 50 % de NaN (mesuré sur le train) supprimées

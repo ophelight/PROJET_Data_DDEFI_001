@@ -9,10 +9,19 @@ Usage :
     X_test,  y_test  = vp.get_xy("test")
 """
 
+
+"""
+Liste des choses à faire encore : 
+- traiter les nan avec  interpolation
+- enlever les doublons
+
+"""
 import numpy as np
 import pandas as pd
 
 from .weather import add_weather
+
+from config import TRAIN_DATE,TEST_DATE,VAL_DATE,END_DATE
 
 # --------------------------------------------------------------------------
 # Configuration
@@ -36,9 +45,7 @@ COL_TO_DROP = [
     "Statut - RTE",
     "flag_ignore",
 ]
-TRAIN_DATE = pd.to_datetime("2020-01-01")
-VAL_DATE = pd.to_datetime("2024-01-01")
-TEST_DATE = pd.to_datetime("2025-01-01")
+
 
 
 class Vulcain_Process:
@@ -86,7 +93,7 @@ class Vulcain_Process:
             .sort_values(DATE_COL)
             .reset_index(drop=True)
         )
-        self.df = self.df[self.df[DATE_COL] >= TRAIN_DATE]
+        self.df = self.df[(self.df[DATE_COL] >= TRAIN_DATE)&(self.df[DATE_COL] < END_DATE)]
 
     def _add_time_features(self):
         """Variables calendaires brutes + encodage cyclique sin/cos."""
