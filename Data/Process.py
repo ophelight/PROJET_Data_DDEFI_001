@@ -1,126 +1,158 @@
 """
-L'objectif de ce fichier est de rendre compte de l'état des données :
-- nettoyage des données pour les rendre exploitables
-- export d'une analyse complète du dataset
+Prétraitement de la consommation électrique (data.gouv) : dates, features
+temporelles, suppression des NaN, split temporel train / val / test.
+
+Usage :
+    vp = Vulcain_Process("conso.csv", target="Consommation brute totale (MW)")
+    X_train, y_train = vp.get_xy("train")
+    X_val,   y_val   = vp.get_xy("val")
+    X_test,  y_test  = vp.get_xy("test")
 """
 
-
-"""
-Liste des variables que j'aimerais pouvoir avoir stp :)
-- log de prcp
-- cos et sin du mois
-- valeur de la pluie l'année passée
-- moyenne saisonnière sur 2020:2024 de prcp par mois puis par année
-- delta : tmin-tmax
-- régime de pression ? 
-- moyenne saisonnière sur 2020:2024 différenciée dans le temps
-- cumul de la pluie pour chaque année
-- la moyenne de chaque valeurs (sauf prcp) des stations a cote de celle demandée
-
-"""
-import os
-
-import kagglehub
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import seaborn as sns
-from DDEFI_VOL.config import PATH, TEST_DATE, VAL_DATE
+
+from .weather import add_weather
+
+# --------------------------------------------------------------------------
+# Configuration
+# --------------------------------------------------------------------------
+PATH = "conso.csv"
+DATE_COL = "Date - Heure"
+TARGET = "Consommation brute totale (MW)"
+
+
+# Colonnes à retirer : doublons de la date, statuts, et composantes de la cible
+# (les garder créerait une fuite d'information).
+COL_TO_DROP = [
+    "Date",
+    "Heure",
+    "Consommation brute gaz (MW PCS 0°C) - NaTran",
+    "Statut - NaTran",
+    "Consommation brute gaz (MW PCS 0°C) - Teréga",
+    "Statut - Teréga",
+    "Consommation brute gaz totale (MW PCS 0°C)",
+    "Consommation brute électricité (MW) - RTE",
+    "Statut - RTE",
+    "flag_ignore",
+]
+TRAIN_DATE = pd.to_datetime("2020-01-01")
+VAL_DATE = pd.to_datetime("2024-01-01")
+TEST_DATE = pd.to_datetime("2025-01-01")
 
 
 class Vulcain_Process:
-    def __init__(self, path=PATH, ciudad: str = "Mumbai"):
-        if os.path.isdir(path):
-            fichiers_csv = [f for f in os.listdir(path) if f.endswith(".csv")]
-            if not fichiers_csv:
-                raise FileNotFoundError(f"Aucun fichier CSV trouvé dans {path}")
-            path = os.path.join(path, fichiers_csv[0])
-
-        self.df = pd.read_csv(path)
-
-        # JE le mets la en attendant qu'il migre dans la fonction adaptée
-        self.df=self.df[self.df.city==ciudad]
-        self.df.drop("city", axis=1, inplace=True)
-        self.df["date"] = pd.to_datetime(
-            self.df["date"],
-            format="%Y-%m-%d %H:%M:%S",
-            errors="coerce",
-        ).dt.normalize()
-        self.df.drop(["wspd"],axis=1,inplace=True)
-
-        month = pd.to_datetime(self.df["date"]).dt.month
-        angle = 2 * np.pi * month / 12
-
-        # self.df["month_cos"] = np.cos(angle)
-        # self.df["month_sin"] = np.sin(angle)
-        #
-        # # # pluie moyenne du même mois sur les années précédentes (jamais l'année en cours)
-        # # self.df["mean_prcp"] = self.df.groupby(self.df.date.dt.month).prcp.transform(
-        # #     lambda s: s.shift(1).expanding().mean()
-        # # )
-        # self.df["pres_lag1"] = self.df.pres.shift(1)
-        # self.df["temp_lag1"] = self.df.tavg.shift(1)
-        self.df["delta_temp"] = (self.df.tmax - self.df.tmin)
-        # self.df["delta_temp_lag1"] = (self.df.tmax - self.df.tmin).shift(1)
-
-
-        self.df_train = self.df[self.df.date < VAL_DATE]
-        self.df_val = self.df[(self.df.date >= VAL_DATE )& (self.df.date < TEST_DATE)]
-        self.df_test = self.df[self.df.date >= TEST_DATE]
-
-        self.ciudad = ciudad
-
-    # Data Processing
-    def TRAITEMENT_GENERALE(self):
+    def __init__(self, path=PATH, target=TARGET, drop_feature_nan=True):
         """
-        Assure le nettoyage du dataset
-        :return:
-        dataset nettoyé
+        drop_feature_nan=True  : supprime aussi les lignes ayant un NaN dans les
+                                 features (nécessaire pour ElasticNet / NN).
+        drop_feature_nan=False : ne supprime que les lignes sans cible
+                                 (LightGBM gère les NaN des features).
         """
-        self._process_NaN()
-        self._process_outliers()
-        self._process_encoding()
-        self._process_spaciotemp()
+        self.target = target
+        self.drop_feature_nan = drop_feature_nan
 
+        self.df = self._load(path)
+        self._parse_dates()
+        self.df = add_weather(self.df, date_col=DATE_COL)  # <- nouveau
+        self._add_time_features()
+        self._clean_nan()
+        self._split()
+        self._report()
 
-    def _process_NaN(self):
-        """
-        GERE LES NAN
-        """
-        return
+    # ----------------------------------------------------------------------
+    # Étapes de traitement
+    # ----------------------------------------------------------------------
+    def _load(self, path):
+        df = pd.read_csv(path, sep=";")
+        df = df.drop(columns=COL_TO_DROP, errors="ignore")
+        if self.target not in df.columns:
+            raise KeyError(
+                f"Cible '{self.target}' introuvable. Colonnes disponibles : "
+                f"{df.columns.tolist()}"
+            )
+        return df
 
-    def _process_outliers(self):
-        """
-        GERE LES OUTLIERS
-        """
-        return
+    def _parse_dates(self):
+        """ISO avec fuseau (UTC) -> heure de Paris, sans fuseau, triée."""
+        ts = pd.to_datetime(self.df[DATE_COL], utc=True, errors="coerce")
+        self.df[DATE_COL] = ts.dt.tz_convert("Europe/Paris").dt.tz_localize(None)
 
-    def _process_spaciotemp(self):
-        """
-        DEFINIT :
-        - quelles colonnes drop ?
-        - de quand à quand on travaille ?
-        - quelle selection catégorielle ?
-        """
-        if "city" in self.df.columns:
-            self.df.drop("city", axis=1, inplace=True)
-        # self.df["date"] =  pd.to_datetime(self.df["date"], format="%Y-%m-%d", errors="coerce")
+        n_nat = self.df[DATE_COL].isna().sum()
+        if n_nat:
+            print(f"{n_nat} dates illisibles supprimées")
+        self.df = (
+            self.df.dropna(subset=[DATE_COL])
+            .sort_values(DATE_COL)
+            .reset_index(drop=True)
+        )
+        self.df = self.df[self.df[DATE_COL] >= TRAIN_DATE]
 
-    def _process_encoding(self):
-        """
-        process les variables catégorielle HotOneEncoding ou MAPPING
-        :return:
-        """
-        return
+    def _add_time_features(self):
+        """Variables calendaires brutes + encodage cyclique sin/cos."""
+        d = self.df[DATE_COL]
+        hour = d.dt.hour + d.dt.minute / 60
 
-    def add_features(self, df):
-        """Ajoute les variables dérivées de l'ingénierie de données."""
-        df_features = df.copy()
+        self.df["heure"] = hour
+        self.df["jour_semaine"] = d.dt.dayofweek
+        self.df["mois"] = d.dt.month
+        self.df["jour_annee"] = d.dt.dayofyear
+        self.df["weekend"] = (d.dt.dayofweek >= 5).astype(int)
+        self.df["year"] = d.dt.year
 
-        # Ajout du mois pour les analyses de saisonnalité
-        if 'date' in df_features.columns:
-            df_features['month'] = df_features['date'].dt.month
+        for name, value, period in [
+            ("hour", hour, 24),
+            ("dow", d.dt.dayofweek, 7),
+            ("month", d.dt.month, 12),
+            ("doy", d.dt.dayofyear, 366),
+        ]:
+            angle = 2 * np.pi * value / period
+            self.df[f"{name}_sin"] = np.sin(angle)
+            self.df[f"{name}_cos"] = np.cos(angle)
 
-        # Ajout de l'amplitude thermique quotidienne
-        if 'tmax' in df_features.columns and 'tmin' in df_features.columns:
-            df_features['thermal_range'] = df_features['tmax'] - df_features['tmin']
+    def _clean_nan(self):
+        """1) lignes sans cible (toujours) 2) lignes avec NaN features (option)."""
+        nan_counts = self.df.isna().sum()
+        self.nan_report = nan_counts[nan_counts > 0].sort_values(ascending=False)
+        if not self.nan_report.empty:
+            print("NaN par colonne avant nettoyage :")
+            print(self.nan_report.to_string(), "\n")
+
+        n0 = len(self.df)
+        self.df = self.df.dropna(subset=[self.target])
+        n1 = len(self.df)
+        if self.drop_feature_nan:
+            self.df = self.df.dropna()
+        n2 = len(self.df)
+        self.df = self.df.reset_index(drop=True)
+        print(f"Lignes : {n0} -> {n1} (cible manquante) -> {n2} (NaN features)")
+
+    def _split(self):
+        """Split temporel : train < VAL_DATE <= val < TEST_DATE <= test."""
+        d = self.df[DATE_COL]  # recalculé APRÈS le nettoyage : index alignés
+        self.df_train = self.df[d < VAL_DATE].copy()
+        self.df_val = self.df[(d >= VAL_DATE) & (d < TEST_DATE)].copy()
+        self.df_test = self.df[d >= TEST_DATE].copy()
+
+    def _report(self):
+        print(
+            f"train: {len(self.df_train)} | val: {len(self.df_val)} "
+            f"| test: {len(self.df_test)}"
+        )
+        for name in ("train", "val", "test"):
+            if len(getattr(self, f"df_{name}")) == 0:
+                print(
+                    f"ATTENTION : le jeu '{name}' est vide "
+                    f"(plage des données : {self.df[DATE_COL].min()} -> "
+                    f"{self.df[DATE_COL].max()})"
+                )
+
+    # ----------------------------------------------------------------------
+    # Accès aux données prêtes pour le modèle
+    # ----------------------------------------------------------------------
+    def get_xy(self, split="train"):
+        """Renvoie (X, y) sans la colonne date ni la cible dans X."""
+        df = getattr(self, f"df_{split}")
+        X = df.drop(columns=[DATE_COL, self.target])
+        y = df[self.target]
+        return X, y

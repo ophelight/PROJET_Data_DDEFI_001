@@ -1,8 +1,10 @@
+from pathlib import Path
+
+import matplotlib.pyplot as plt
 import optuna
 import pandas as pd
 from sklearn.metrics import root_mean_squared_error as rmse
-import matplotlib.pyplot as plt
-from pathlib import Path
+
 from . import elasticnet_model, lgbm_model
 
 optuna.logging.set_verbosity(optuna.logging.WARNING)
@@ -13,7 +15,6 @@ MODELS = dict(
     elasticnet=elasticnet_model,
 )
 
-#TEST
 
 class Model:
     def __init__(self, name, hparams=None, seed=0):
@@ -55,7 +56,7 @@ class Model:
     def predict(self, X: pd.DataFrame) -> pd.Series:
         return pd.Series(self.model.predict(X), index=X.index, name="y_hat")
 
-    def weights(self, X, top=20,path : str="results/analysis", plot=True):
+    def weights(self, X, top=20, path: str = "results/analysis", plot=True):
         """Importance des variables (SHAP pour lgbm, coefficients pour elasticnet).
         X : données sur lesquelles on explique le modèle (ex: le test)."""
         w = self.module.weights_factors(self.model, X)

@@ -3,17 +3,14 @@ L'objectif de ce fichier est de rendre compte des résultats :
 - calcul des métriques d'erreur
 - export des résultats
 """
+
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
 from scipy import stats
-from sklearn.metrics import (
-    mean_absolute_error,
-    r2_score,
-    root_mean_squared_error,
-)
+from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 
 
 class Athena:
@@ -28,7 +25,17 @@ class Athena:
     folds          : (optionnel) numéro de fold de chaque ligne, pour comparer les folds
     """
 
-    def __init__(self, y_true, y_pred, y_hist, dates, name="model", season=1, folds=None, dates_hist=None):
+    def __init__(
+        self,
+        y_true,
+        y_pred,
+        y_hist,
+        dates,
+        name="model",
+        season=1,
+        folds=None,
+        dates_hist=None,
+    ):
         self.name = name
         self.season = season
 
@@ -36,7 +43,9 @@ class Athena:
         dates = pd.to_datetime(np.asarray(dates))
         n_hist, n_test = len(y_hist), len(y_true)
 
-        if len(dates) == n_hist + n_test:  # dates = historique + test collés : on sépare
+        if (
+            len(dates) == n_hist + n_test
+        ):  # dates = historique + test collés : on sépare
             dates_hist, dates = dates[:n_hist], dates[n_hist:]
         elif len(dates) != n_test:
             raise ValueError(
@@ -72,15 +81,22 @@ class Athena:
 
         # MASE : erreur / erreur d'un modèle naïf calculée sur l'historique (<1 = on bat le naïf)
         h = self.y_hist.dropna().to_numpy(dtype=float)
-        naive = np.abs(h[self.season :] - h[: -self.season]).mean() if len(h) > self.season else np.nan
+        naive = (
+            np.abs(h[self.season :] - h[: -self.season]).mean()
+            if len(h) > self.season
+            else np.nan
+        )
 
         nz = yt != 0  # MAPE impossible quand y_true = 0
         return {
             "rmse": root_mean_squared_error(yt, yp),
             "mae": mae,
             "bias": d.residu.mean(),  # >0 : le modèle sous-estime en moyenne
-            "mape_%": 100 * (d.abs_err[nz] / yt[nz].abs()).mean() if nz.any() else np.nan,
-            "smape_%": 100 * (2 * d.abs_err / (yt.abs() + yp.abs()).replace(0, np.nan)).mean(),
+            "mape_%": 100 * (d.abs_err[nz] / yt[nz].abs()).mean()
+            if nz.any()
+            else np.nan,
+            "smape_%": 100
+            * (2 * d.abs_err / (yt.abs() + yp.abs()).replace(0, np.nan)).mean(),
             "r2": r2_score(yt, yp),
             "mase": mae / naive if naive and naive > 0 else np.nan,
         }
@@ -96,7 +112,12 @@ class Athena:
     def plot_forecast(self, ax, n_hist=100):
         """Historique + réel + prédiction dans le temps."""
         if isinstance(self.y_hist.index, pd.DatetimeIndex):
-            ax.plot(self.y_hist.index[-n_hist:], self.y_hist.values[-n_hist:], color="gray", label="historique")
+            ax.plot(
+                self.y_hist.index[-n_hist:],
+                self.y_hist.values[-n_hist:],
+                color="gray",
+                label="historique",
+            )
         ax.plot(self.df.date, self.df.y_true, color="black", label="réel")
         ax.plot(self.df.date, self.df.y_pred, color="tab:red", label="prédit")
         ax.set_title("Prévision vs réel")
@@ -114,7 +135,10 @@ class Athena:
     def plot_scatter(self, ax):
         """Réel vs prédit : les points doivent suivre la diagonale."""
         ax.scatter(self.df.y_true, self.df.y_pred, s=8, alpha=0.5)
-        lo, hi = self.df[["y_true", "y_pred"]].min().min(), self.df[["y_true", "y_pred"]].max().max()
+        lo, hi = (
+            self.df[["y_true", "y_pred"]].min().min(),
+            self.df[["y_true", "y_pred"]].max().max(),
+        )
         ax.plot([lo, hi], [lo, hi], "k--", lw=1)
         ax.set_xlabel("réel")
         ax.set_ylabel("prédit")
@@ -291,7 +315,11 @@ def compare(athenas: dict, folder=None):
 
     # 6. MAE glissante
     for n, a in athenas.items():
-        ax[5].plot(a.df.date, a.df.abs_err.rolling(min(30, len(a.df)), min_periods=1).mean(), label=n)
+        ax[5].plot(
+            a.df.date,
+            a.df.abs_err.rolling(min(30, len(a.df)), min_periods=1).mean(),
+            label=n,
+        )
     ax[5].set_title("MAE glissante")
     ax[5].legend()
 
